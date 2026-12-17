@@ -2,6 +2,8 @@
 
 Use these prompts with the [fictional records](tasks.json) and an owner-approved test environment. The fixture shows logical records that need local field and category mapping.
 
+To trace a fictional reader and progress request through discovery, registration and readback, use the [Home Assistant worked call](../docs/HOME-ASSISTANT.md#worked-registration-and-call).
+
 **Discovery**
 
 > Work with the owner to identify Grocy and Home Assistant versions, supported tools, host type, approved routes and authentication methods. Review only authorized inventory. Present the deployment options and proposed acceptance criteria. Pause before changes or credential enrollment.

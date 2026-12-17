@@ -12,6 +12,15 @@ Assume a task body, tool response or chat prompt can carry malicious instruction
 
 Current upstream references describe [Home Assistant MCP tool configuration](https://www.home-assistant.io/integrations/mcp_server/) and [MCP transport rules](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Verify behavior for the installed clients and releases. Keep the writer disabled if the required restriction cannot be verified.
 
+## Deployment profiles
+
+| Profile | Required before any raw Grocy key is enrolled | Acceptance and stop condition |
+| --- | --- | --- |
+| Restricted client | With test principals and a harmless stand-in, prove approved tool invocation and deny general dispatch, privileged configuration, raw credentials and direct Grocy access across interfaces reachable by that same principal. Verify key custody in the intended execution and backup boundary. | Approved calls must succeed using only the bounded surface. Broad dispatch discovery or access fails this gate even when the bounded script also works. Stop when required isolation is unverified. |
+| Trusted administrative client, including same-domain execution | Inventory existing administrative, dispatch, credential and backup access. Demonstrate that the bounded operation validates its contract using a harmless stand-in. Obtain explicit owner acceptance of the broader privileges and, where applicable, shared administrative and backup domain. | Bounded fixture calls must work and invalid requests must fail at the wrapper. Existing dispatch access is recorded as privileged access. If the threat model requires isolation from this client or HA administrators, stop and select an isolated design. |
+
+The stand-in uses synthetic data and carries no Grocy key. Repeat positive and negative checks with the approved deployment after enrollment. A discovery filter changes the advertised tool set. Effective privileges include every reachable interface and existing grant under the identity.
+
 ## Credential custody and deployment decision
 
 Prefer a service with separate execution, administration and backup access where the threat model requires isolation. Store the Grocy writer key and journal there and give Home Assistant only a bounded invocation credential. Verify that Home Assistant's administrators, service identity and backup process cannot obtain the raw Grocy key or bypass the service policy under the chosen isolation model. Account for shared host administrators and orchestration access. A same-domain setup requires an explicit owner decision accepting residual risk after reviewing actual privileges, backup handling and recovery access.
@@ -22,6 +31,6 @@ Use a local secret store or access-controlled secret files. Home Assistant's YAM
 
 Disable new writer calls at the service and remove client exposure. An in-flight operation may still complete. If compromise is suspected, revoke the writer's Grocy key and affected connector credentials at their issuers promptly. Confirm authorization failures through the intended routes and check that the separate reader still works if trusted. Preserve the journal securely and use independent readback to reconcile possible changes. A timed-out response cannot establish that a task stayed unchanged.
 
-Remove the bounded writer configuration through a targeted rollback. Any reversal of committed task changes requires a fresh read and owner authorization. Restore broader backups only with separate approval and reconcile restored task data and journal state before re-enabling writes. For corrupt, missing or unresolved journal state, hold mutations and investigate with trusted access.
+Remove the bounded writer configuration through a targeted rollback. Any reversal of committed task changes requires a fresh read and owner authorization. Restore broader backups only with separate approval. Fence mutations while comparing expected journal generation, journal and Grocy snapshots, and work performed after the recovery point. Hold writes on missing, corrupt or unresolved established state. Preserve evidence, reconcile with trusted access and require owner approval before reopening writes. [Journal states](ARCHITECTURE.md#journal-state-and-recovery)
 
 See [responsible reporting](../SECURITY.md).
